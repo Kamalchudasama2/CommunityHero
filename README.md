@@ -92,9 +92,6 @@ The underlying real-time data layer and user gateway:
 1. **Real-time NoSQL Syncing**: Broadcasts state changes (e.g., ticket claimed by worker, resolution photos approved) instantly across all roles with zero latency.
 2. **Federated Security & Multi-Role Sign-in**: Secures profiles using Google Auth and segregates access tokens by role (Citizen, Moderator, Worker, Authority) with strict Firestore Security Rules.
 
-### 📄 Google Docs & Google Drive APIs
-Automates the creation of polished **Hackathon Submission Proposals** and official municipal audit files, directly exporting summaries of active community projects into the user's Google Drive.
-
 ---
 
 ## 🗺️ Detailed Architecture Blueprint
@@ -159,11 +156,3 @@ npm run start
 ```
 
 ---
-
-## 📥 How to Download the Source Code
-
-You can download this entire project codebase as a standalone ZIP archive or push it directly into your own GitHub repository instantly:
-
-1. **Locate the Settings Menu**: Look at the top-right corner of the **Google AI Studio** interface.
-2. **Export ZIP**: Click on the **Settings/Export** button and select **"Export to ZIP"** to download the complete source code directly to your local computer.
-3. **Export to GitHub**: Alternatively, select **"Export to GitHub"** to securely authenticate your GitHub account and create a brand-new repository containing all the project files, including this documentation!
