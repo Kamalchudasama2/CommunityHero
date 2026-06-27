@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Definitions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Since our app needs to allow users to fetch other users' info or search/look up user profiles,
+    // let's evaluate:
+    // Actually, on most social platforms users might need to read other user profiles (e.g. to see reporter details, worker names, etc.),
+    // but to protect private details, they only write/update their own.
+    // Let's allow authenticated users to read profiles, but only the owner can write or update.
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Entity validations - simplified and ultra-robust to avoid evaluation crashes
+    function isValidUserProfile(data) {
+      return data.id is string 
+        && data.name is string 
+        && data.email is string 
+        && data.role is string;
+    }
+
+    // Rules for users collection
+    match /users/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming());
+      allow delete: if false;
+    }
+  }
+}

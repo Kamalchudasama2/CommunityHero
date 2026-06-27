@@ -1,0 +1,35 @@
+# =======================================================================
+# File: /docker/Dockerfile.backend
+# Description: Production Dockerfile for Python FastAPI AI Routing Backend
+# =======================================================================
+
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install essential system dependencies (e.g., PostgreSQL client libraries, compilation tools)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy backend requirements list
+COPY backend/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the backend context and AI classification directories
+COPY backend/ ./backend/
+COPY ai/ ./ai/
+
+# Establish running directory within backend folder
+WORKDIR /app/backend
+
+# Standard FastAPI deployment parameters
+ENV PORT=3001
+ENV DATABASE_URL=sqlite:///./community_hero.db
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 3001
+
+# Start Uvicorn production server
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "3001"]

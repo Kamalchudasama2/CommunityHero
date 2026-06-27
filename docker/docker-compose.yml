@@ -1,0 +1,68 @@
+# =======================================================================
+# PHASE 6: BACKEND docker-compose ROUTING UTILITY
+# File: /docker/docker-compose.yml
+# =======================================================================
+
+version: "3.8"
+
+services:
+  # 1. Primary Node.js Fullstack Web Service (React client + Express Proxy)
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - BACKEND_API_URL=http://backend:3001
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - hero-net
+
+  # 2. Python FastAPI REST API & AI Classification Engine
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgresql://hero_admin:secret_pass@db:5432/community_hero
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - hero-net
+
+  # 3. Relational Postgres Database
+  db:
+    image: postgres:14-alpine
+    environment:
+      - POSTGRES_USER=hero_admin
+      - POSTGRES_PASSWORD=secret_pass
+      - POSTGRES_DB=community_hero
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hero_admin -d community_hero"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - hero-net
+
+volumes:
+  pgdata:
+
+networks:
+  hero-net:
+    driver: bridge

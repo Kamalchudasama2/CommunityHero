@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Information about a synchronized user on the hyperlocal platform",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique Firebase Auth UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name or display name"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address"
+        },
+        "role": {
+          "type": "string",
+          "description": "User tier role (citizen, worker, moderator, authority)"
+        },
+        "points": {
+          "type": "number",
+          "description": "User reputation and karma points"
+        },
+        "reputation": {
+          "type": "number",
+          "description": "Reputation percentage"
+        },
+        "badges": {
+          "type": "array",
+          "description": "List of unlocked badges"
+        },
+        "solvedCount": {
+          "type": "number",
+          "description": "Count of issues verified/solved"
+        },
+        "reportedCount": {
+          "type": "number",
+          "description": "Count of issues reported"
+        }
+      },
+      "required": ["id", "name", "email", "role"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles authenticated via Firebase"
+    }
+  }
+}
